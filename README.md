@@ -1,3 +1,42 @@
+# 区间赋值下的动态指针搜索
+
+**[中文论文 PDF](paper.pdf) · [Typst 源码](paper.typ) · [新版单文件 C++17](splay.cpp) · [实验代码](compare.cpp) · [原始数据](comparison.csv)**
+
+这是研究稿，尚未经过同行评审。新版用伸展树维护常值段，应用 [Cole 的动态指针定理](https://doi.org/10.1137/S009753979732699X)。下方保留原链表实现和证明，便于比较。
+
+## 哪些输入能获得渐近改进
+
+设第 t 步跨越 D 个段边界才能到达查询起点，区间内有 K 段。链表该步需要 O(D+K)，新版在整个操作序列上摊还为 O(log(D+2)+K)。两者建表用 O(n) 时间，空间 O(n)。这里单列快速幂的额外成本，原题指数最多 30 位。
+
+| 随机模型，m=n，四类操作独立等概率 | 移动链表期望结构时间 | 伸展树期望结构时间 |
+|---|---|---|
+| 两端点独立均匀 | Θ(n) | Θ(n) |
+| 以 1/k 概率取全区间，否则在前 k 个位置均匀取单点 | Θ(nk) | Θ(n log(2+k)) |
+
+第二行取 8 的倍数 k 且 8 ≤ k ≤ n。证明见论文第 5 节，比较下界仅适用于通过比较确定所属段的实现。第 3、4 节给出一般条件分布的期望界与尾界。确定性生成器不自动满足随机假设，未提交线上评测。任意输入上逐段扫描仍可能退化至二次时间。
+
+## 新版复现
+
+~~~sh
+g++ -std=c++17 -O2 solve.cpp -o solve
+g++ -std=c++17 -O2 splay.cpp -o splay
+echo 10 10 7 9 | ./splay
+python check.py ./splay
+python large.py ./solve ./splay
+g++ -std=c++17 -O2 -DUSE_SPLAY -D_GLIBCXX_DEBUG test.cpp -o verify
+./verify
+g++ -std=c++17 -O2 compare.cpp -o compare
+./compare
+~~~
+
+Windows 下程序名附加 .exe。Python 脚本使用 Python 3。编译论文使用 Typst 0.15.2，安装 SimSun、Microsoft YaHei 和 Libertinus Serif 后运行 `typst compile paper.typ`。
+
+两组官方样例和 100 组按题面生成的朴素对拍通过。直接操作测试通过 300000 步，含 152512 次查询，逐步核对答案和段数。另以 n=m=100000、V=10^9 对比 10 个种子，两版输出共 449792 行且逐字节相同。大规模测试是回归检查，两个版本共用相同的选择与幂运算逻辑。独立正确性检查来自小规模朴素对拍。
+
+实验文件 comparison.csv 记录每步平均计数。list_distance 只计操作间链表移动，tree_edges 计查找、插入及删除时向下寻找节点的边数，tree_rotations 计建树后的旋转数，runs 计相交段数。实验不测耗时。均匀与混合模式各档均执行 24 轮，种子 20261215。
+
+---
+
 # 移动指针珂朵莉链与 CF896C
 
 [原题](https://codeforces.com/problemset/problem/896/C) · [算法与证明](proof.md) · [可提交的单文件 C++17 程序](solve.cpp) · [实验数据](scaling.csv)

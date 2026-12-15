@@ -1,5 +1,9 @@
 #define ODT_TEST
+#ifdef USE_SPLAY
+#include "splay.cpp"
+#else
 #include "solve.cpp"
+#endif
 #include <random>
 #include <numeric>
 
@@ -13,7 +17,7 @@ int main() {
         ODT tree(a);
         vector<int> cut(n,1);
         cut[0]=0;
-        int prev=0;
+        [[maybe_unused]] int prev=0;
         for(int j=0;j<200;++j) {
             int l=gen()%n,r=gen()%n;
             if(l>r) swap(l,r);
@@ -43,11 +47,16 @@ int main() {
             auto dist=[&](int u,int v){
                 return accumulate(cut.begin()+min(u,v)+1,cut.begin()+max(u,v)+1,0);
             };
+#ifdef USE_SPLAY
+            i64 visits=tree.visited+dist(l,r)+1;
+            assert(tree.apply(op,l,r,x,mod)==expected && tree.visited==visits);
+#else
             i64 moves=tree.moves+dist(prev,l)+dist(l,r);
             i64 head=tree.head+dist(0,l);
             i64 inside=tree.inside+dist(l,r);
             auto answer=tree.apply(op,l,r,x,mod);
             assert(answer==expected && moves==tree.moves && head==tree.head && inside==tree.inside);
+#endif
             if(op<=2) {
                 if(l) cut[l]=1;
                 if(r+1<n) cut[r+1]=1;
