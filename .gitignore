@@ -1,0 +1,6 @@
+*.exe
+/solve
+/stats
+/experiment
+/test
+/answers.txt
